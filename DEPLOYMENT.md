@@ -13,12 +13,12 @@ Work through this list for every production release. Order matters: **database f
 
 | Where | Name | Notes |
 |---|---|---|
-| Vercel (Production, Preview) | `VITE_SUPABASE_URL` | Public |
-| Vercel (Production, Preview) | `VITE_SUPABASE_ANON_KEY` | Public; protected by RLS |
-| Supabase Edge Function secrets | `ANTHROPIC_API_KEY` | Secret; never in Vercel or Git |
+| Cloudflare Worker → Settings → Build → Variables | `VITE_SUPABASE_URL` | Public; build-time |
+| Cloudflare Worker → Settings → Build → Variables | `VITE_SUPABASE_ANON_KEY` | Public; build-time; protected by RLS |
+| Supabase Edge Function secrets | `ANTHROPIC_API_KEY` | Secret; never in Cloudflare or Git |
 | Supabase Edge Function secrets | `ANTHROPIC_MODEL` | Model id used for generation |
 
-- [ ] Vercel variables set for the right environments.
+- [ ] Cloudflare **build** variables set (not runtime Worker variables: Vite reads them at build time).
 - [ ] `npx supabase secrets list` shows `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL`.
 - [ ] The service-role key exists only in Supabase (Edge Functions get it automatically).
 
@@ -49,15 +49,16 @@ npx supabase functions deploy generate-questions
 - [ ] Both functions deployed with JWT verification on.
 - [ ] Function logs show no startup errors.
 
-## 6. Frontend (Vercel)
+## 6. Frontend (Cloudflare Workers static assets)
 
-- [ ] Project imported from GitHub; framework Vite; build `npm run build`; output `dist` (all from `vercel.json`).
-- [ ] Deployment succeeded; build log shows the pdf.js worker copied.
+- [ ] Worker `studywings` connected to the GitHub repository; build command `npm run build`; deploy command `npx wrangler deploy`; production branch `main`.
+- [ ] Deployment succeeded; build log shows the pdf.js worker copied and `wrangler deploy` uploading `./dist` (from `wrangler.jsonc`).
+- [ ] Live responses include `X-Frame-Options: DENY` and `X-Content-Type-Options: nosniff` (from `public/_headers`).
 - [ ] Deep links (e.g. `/departments`, `/admin`) load directly, confirming the SPA rewrite.
 
 ## 7. Domain and HTTPS
 
-- [ ] Custom domain added in Vercel → Settings → Domains; DNS records created at the registrar.
+- [ ] Custom domain added in Cloudflare → Worker → Settings → Domains & Routes (the domain's DNS must be on Cloudflare).
 - [ ] HTTPS certificate issued (automatic) and HTTP redirects to HTTPS.
 - [ ] Supabase Auth **Site URL** set to the production URL; **Redirect URLs** include `/login` and `/reset-password` on the production domain.
 - [ ] Email confirmations on, minimum password length ≥ 8, custom SMTP configured.
@@ -78,11 +79,11 @@ npx supabase functions deploy generate-questions
 - [ ] Run section 9 (production smoke test) of [TESTING.md](TESTING.md).
 - [ ] First admin exists (see README → Creating the first admin) and can open Admin → Overview.
 - [ ] Admin → Resources → Storage health reports no problems.
-- [ ] Watch Vercel and Edge Function logs for errors during the first hour.
+- [ ] Watch Cloudflare Worker logs (Observability) and Supabase Edge Function logs for errors during the first hour.
 - [ ] Tag the release in Git (for example `v3.0`) and push the tag.
 
 ## Rollback
 
-- Frontend: Vercel → Deployments → promote the previous deployment.
+- Frontend: Cloudflare → Worker → Deployments → roll back to the previous version (or `npx wrangler rollback`).
 - Edge Functions: redeploy from the previous Git tag.
 - Database: migrations are forward-only. Write a new migration that reverses the change, or restore from backup as a last resort (this loses data written since the backup).

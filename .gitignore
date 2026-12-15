@@ -32,3 +32,6 @@ supabase/.branches
 
 # Generated from node_modules by scripts/copy-pdf-worker.mjs
 public/pdfjs/
+
+# Cloudflare (wrangler local state)
+.wrangler

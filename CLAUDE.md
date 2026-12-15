@@ -18,7 +18,7 @@ Academic learning and resource-management platform for engineering students.
 - zod
 - Supabase: Postgres, Auth, Storage, RLS and Edge Functions (Deno)
 - Anthropic Messages API called only from a Supabase Edge Function
-- Vercel hosting
+- Cloudflare hosting (Workers static assets; `wrangler.jsonc`, `public/_headers`)
 
 Use compatible package versions and commit the lockfile. Do not upgrade major dependencies without checking compatibility.
 

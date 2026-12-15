@@ -11,7 +11,7 @@ Academic learning and resource-management platform for engineering students. Stu
 
 ## Stack
 
-React 19 + TypeScript + Vite · Tailwind CSS · React Router · lucide-react · react-pdf · zod · Supabase (Postgres, Auth, Storage, RLS, Edge Functions) · Anthropic Messages API (Edge Function only) · Vercel hosting.
+React 19 + TypeScript + Vite · Tailwind CSS · React Router · lucide-react · react-pdf · zod · Supabase (Postgres, Auth, Storage, RLS, Edge Functions) · Anthropic Messages API (Edge Function only) · Cloudflare hosting (Workers static assets).
 
 ## Project layout
 
@@ -92,15 +92,37 @@ Roles cannot be changed from the app by the user themselves, and new accounts ar
    ```
 3. Sign out and sign in again. Further admins and contributors are managed from **Admin → Users**, which is audited and keeps at least one active admin.
 
-## Deploying to Vercel
+## Deploying to Cloudflare
+
+The frontend is deployed as a Cloudflare Worker with static assets (no Worker code runs; Cloudflare serves the Vite build).
+
+- `wrangler.jsonc` names the Worker `studywings`, serves `./dist` and falls back to `index.html` for client-side routes.
+- `public/_headers` sets the security headers and long-term caching for `/assets/*`.
+- `.node-version` pins Node 22 for Cloudflare's build image.
+
+### Option A — automatic deploys from GitHub (recommended)
 
 1. Push the repository to GitHub.
-2. In Vercel, **Add New → Project** and import the repository. `vercel.json` sets the Vite framework, `npm run build`, the `dist` output, the SPA rewrite and security headers.
-3. Add environment variables for Production (and Preview if used): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
-4. Deploy, then add the production domain to the Supabase Site URL and Redirect URLs (see above).
-5. Optional: add a custom domain in Vercel → Settings → Domains. Vercel issues HTTPS certificates automatically.
+2. Cloudflare dashboard → **Workers & Pages → Create → Import a repository**, connect GitHub and pick the repository.
+3. Settings: build command `npm run build`, deploy command `npx wrangler deploy`, root directory `/`. The production branch is `main`.
+4. Under **Build → Variables and secrets** add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. These are **build** variables: Vite bakes them into the JavaScript at build time, so runtime Worker variables have no effect.
+5. Deploy. Every push to `main` redeploys; other branches get preview URLs.
 
-Database migrations and Edge Functions are **not** deployed by Vercel. Apply them with the Supabase CLI before deploying a frontend that depends on them.
+### Option B — deploy from your computer
+
+```bash
+npx wrangler login
+npm run deploy          # builds with .env.local, then wrangler deploy
+```
+
+`npm run preview:cf` builds and serves the site with Cloudflare's runtime locally (http://localhost:8787), including `_headers` and the SPA fallback.
+
+### After the first deploy
+
+1. Add the production URL (e.g. `https://studywings.<subdomain>.workers.dev`) to the Supabase **Site URL** and **Redirect URLs** (see above).
+2. Optional: Worker → **Settings → Domains & Routes → Add custom domain**. The domain must use Cloudflare DNS; Cloudflare issues the HTTPS certificate automatically.
+
+Database migrations and Edge Functions are **not** deployed by Cloudflare. Apply them with the Supabase CLI before deploying a frontend that depends on them.
 
 See [DEPLOYMENT.md](DEPLOYMENT.md) for the full release checklist and [TESTING.md](TESTING.md) for manual test cases.
 
