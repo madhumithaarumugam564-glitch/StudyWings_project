@@ -51,7 +51,7 @@ npx supabase functions deploy generate-questions
 
 ## 6. Frontend (Cloudflare Workers static assets)
 
-- [ ] Worker `studywings` connected to the GitHub repository; build command `npm run build`; deploy command `npx wrangler deploy`; production branch `main`.
+- [ ] Worker `studywings-project` connected to the GitHub repository; build command `npm run build`; deploy command `npx wrangler deploy`; production branch `main`.
 - [ ] Deployment succeeded; build log shows the pdf.js worker copied and `wrangler deploy` uploading `./dist` (from `wrangler.jsonc`).
 - [ ] Live responses include `X-Frame-Options: DENY` and `X-Content-Type-Options: nosniff` (from `public/_headers`).
 - [ ] Deep links (e.g. `/departments`, `/admin`) load directly, confirming the SPA rewrite.

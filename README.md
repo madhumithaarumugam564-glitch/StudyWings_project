@@ -96,7 +96,7 @@ Roles cannot be changed from the app by the user themselves, and new accounts ar
 
 The frontend is deployed as a Cloudflare Worker with static assets (no Worker code runs; Cloudflare serves the Vite build).
 
-- `wrangler.jsonc` names the Worker `studywings`, serves `./dist` and falls back to `index.html` for client-side routes.
+- `wrangler.jsonc` names the Worker `studywings-project` (must match the Worker name in the Cloudflare dashboard), serves `./dist` and falls back to `index.html` for client-side routes.
 - `public/_headers` sets the security headers and long-term caching for `/assets/*`.
 - `.node-version` pins Node 22 for Cloudflare's build image.
 
@@ -119,7 +119,7 @@ npm run deploy          # builds with .env.local, then wrangler deploy
 
 ### After the first deploy
 
-1. Add the production URL (e.g. `https://studywings.<subdomain>.workers.dev`) to the Supabase **Site URL** and **Redirect URLs** (see above).
+1. Add the production URL (e.g. `https://studywings-project.<subdomain>.workers.dev`) to the Supabase **Site URL** and **Redirect URLs** (see above).
 2. Optional: Worker → **Settings → Domains & Routes → Add custom domain**. The domain must use Cloudflare DNS; Cloudflare issues the HTTPS certificate automatically.
 
 Database migrations and Edge Functions are **not** deployed by Cloudflare. Apply them with the Supabase CLI before deploying a frontend that depends on them.

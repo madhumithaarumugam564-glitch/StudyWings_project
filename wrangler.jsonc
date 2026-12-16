@@ -5,7 +5,7 @@
 // Security and cache headers are in public/_headers (copied into dist).
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "studywings",
+  "name": "studywings-project",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
